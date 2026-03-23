@@ -58,7 +58,7 @@ async def fetch_user(user_id):
 - One class per file for large classes (>200 lines)
 - Group related functions in modules
 - Use `__init__.py` files for package organization (keep minimal)
-- Separate tests in `tests/` directory mirroring `src/` structure
+- Separate tests in `tests/` directory mirroring `water-supply/` structure
 - Keep files focused and under 500 lines when possible
 - Order: imports, constants, classes, functions
 
@@ -75,8 +75,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 # Local application imports
-from src.core.config import settings
-from src.models.agent import AgentConfig
+from water-supply.core.config import settings
+from water-supply.models.supply import WaterSupply
 ```
 
 ## Documentation
@@ -177,7 +177,7 @@ class Settings(BaseSettings):
 
 - Write tests for all business logic
 - Use pytest fixtures for common setup
-- Mock external dependencies (AWS, OpenSearch, etc.)
+- Mock external dependencies (AWS, etc.)
 - Use descriptive test names: `test_should_return_error_when_query_empty`
 - Organize tests with markers: `@pytest.mark.unit`, `@pytest.mark.integration`
 - Aim for >80% code coverage

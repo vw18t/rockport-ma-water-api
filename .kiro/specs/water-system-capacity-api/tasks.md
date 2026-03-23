@@ -6,7 +6,7 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
 
 ## Tasks
 
-- [ ] 1. Project setup and dependencies
+- [x] 1. Project setup and dependencies
   - [x] 1.1 Add `beautifulsoup4` to project dependencies in `pyproject.toml`
     - Add `beautifulsoup4>=4.12.0` to the `[project] dependencies` list
     - Run `uv sync` to install

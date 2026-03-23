@@ -1,0 +1,54 @@
+# Python cache
+*.pyc
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environment
+.env
+.env.local
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Distribution
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+logs/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+coverage.json
+
+# DeepEval
+.deepeval
+
+# Evaluation output files
+evaluation/data/temperature_results/temp_*.json
+evaluation/data/*_results*.json
+evaluation/data/strands_temperature_results/

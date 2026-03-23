@@ -1,0 +1,29 @@
+# API Service Production Dependencies
+
+# Core Framework
+fastapi>=0.128.2  # Latest stable version with performance improvements
+uvicorn[standard]>=0.40.0  # Latest ASGI server with enhanced performance
+
+# AWS Services
+boto3>=1.42.43  # Latest AWS SDK with new service support
+botocore>=1.42.43  # AWS core library
+
+# Data Processing
+pydantic>=2.12.5  # Latest with performance improvements and new features
+pydantic-settings>=2.12.0  # Latest settings management
+json-repair>=0.56.0  # Latest JSON repair utilities
+
+# HTTP Client
+httpx>=0.28.1  # Latest async HTTP client with performance improvements
+httpx-sse>=0.4.3  # Server-sent events support for httpx
+
+# Utilities
+python-dotenv>=1.2.1  # Latest environment variable management
+python-multipart>=0.0.22  # Form data parsing for FastAPI
+
+# Testing (needed for coverage in CI/CD)
+pytest>=9.0.2  # Latest testing framework
+pytest-asyncio>=1.3.0  # Latest async testing support
+pytest-cov>=7.0.0  # Latest coverage reporting
+pytest-html>=4.0.0  # HTML test reports for evaluation
+hypothesis>=6.100.0  # Property-based testing framework

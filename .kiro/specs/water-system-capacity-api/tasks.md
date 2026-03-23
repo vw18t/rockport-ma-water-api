@@ -31,12 +31,19 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Create `ErrorResponse` model with `detail` field
     - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-  - [ ]* 2.3 Write property test: CapacityEntry field validation constraints (Property 8)
+  - [ ] 2.3 Write unit tests for settings and models (`tests/unit/test_settings.py`, `tests/unit/test_models.py`)
+    - Test `Settings` default values, env var overrides, and invalid `CACHE_TTL_SECONDS` fallback
+    - Test `CapacityEntry` with valid field values, negative values in non-negative fields (rejected), and negative values in change fields (accepted)
+    - Test `CapacityResponse` with `cached`/`cache_last_refreshed` metadata fields
+    - Test `ErrorResponse` model
+    - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.2, 5.3, 5.7_
+
+  - [ ]* 2.4 Write property test: CapacityEntry field validation constraints (Property 8)
     - **Property 8: CapacityEntry field validation constraints**
     - Test that negative values in non-negative fields raise `ValidationError`, while change fields accept any integer
     - **Validates: Requirements 4.3, 4.4**
 
-  - [ ]* 2.4 Write property test: CapacityEntry JSON serialization round-trip (Property 7)
+  - [ ]* 2.5 Write property test: CapacityEntry JSON serialization round-trip (Property 7)
     - **Property 7: CapacityEntry JSON serialization round-trip**
     - Test `model_dump_json()` → `model_validate_json()` produces equal object
     - **Validates: Requirements 2.7**
@@ -58,27 +65,35 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Include multiple data rows (e.g., Cape Pond, Carlson's Quarry, Total System) with realistic values
     - _Requirements: 2.1_
 
-  - [ ]* 4.3 Write property test: Parser extracts correct entries from valid HTML (Property 2)
+  - [ ] 4.3 Write unit tests for parser (`tests/unit/test_parser.py`)
+    - Test correct extraction of known values from the HTML fixture (`tests/fixtures/sample_page.html`)
+    - Test parsing of rows with comma-separated numbers and sign prefixes
+    - Test date range extraction from table headers
+    - Test `ParserError` raised when capacity table is missing
+    - Test `ParserError` raised when numeric columns contain non-numeric values
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
+
+  - [ ]* 4.4 Write property test: Parser extracts correct entries from valid HTML (Property 2)
     - **Property 2: Parser extracts correct entries from valid HTML**
     - Generate random table data, build valid HTML, parse and verify field-by-field match
     - **Validates: Requirements 2.1, 2.2**
 
-  - [ ]* 4.4 Write property test: Numeric string parsing round-trip (Property 3)
+  - [ ]* 4.5 Write property test: Numeric string parsing round-trip (Property 3)
     - **Property 3: Numeric string parsing round-trip**
     - Generate random integers, format with commas/signs, parse back, verify equality
     - **Validates: Requirements 2.3**
 
-  - [ ]* 4.5 Write property test: Date range extraction from table headers (Property 4)
+  - [ ]* 4.6 Write property test: Date range extraction from table headers (Property 4)
     - **Property 4: Date range extraction from table headers**
     - Generate random date range strings, embed in table headers, parse and verify
     - **Validates: Requirements 2.4**
 
-  - [ ]* 4.6 Write property test: Missing capacity table raises ParserError (Property 5)
+  - [ ]* 4.7 Write property test: Missing capacity table raises ParserError (Property 5)
     - **Property 5: Missing capacity table raises ParserError**
     - Generate HTML without the capacity table, verify `ParserError` is raised
     - **Validates: Requirements 2.5**
 
-  - [ ]* 4.7 Write property test: Non-numeric values in numeric columns raise ParserError (Property 6)
+  - [ ]* 4.8 Write property test: Non-numeric values in numeric columns raise ParserError (Property 6)
     - **Property 6: Non-numeric values in numeric columns raise ParserError**
     - Inject non-numeric strings into numeric columns, verify `ParserError`
     - **Validates: Requirements 2.6**
@@ -94,18 +109,31 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Log HTTP status code and response time
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 7.3_
 
-  - [ ]* 6.2 Write property test: Non-200 status codes produce ScraperError (Property 1)
+  - [ ] 6.2 Write unit tests for scraper (`tests/unit/test_scraper.py`)
+    - Mock `httpx.AsyncClient` to simulate 200, 4xx, 5xx responses, timeouts, and connection failures
+    - Verify correct exception types (`ScraperError`, `ScraperTimeoutError`, `ScraperConnectionError`) are raised
+    - Verify successful fetch returns HTML string
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
+
+  - [ ]* 6.3 Write property test: Non-200 status codes produce ScraperError (Property 1)
     - **Property 1: Non-200 status codes produce ScraperError with status code**
     - Generate random non-200 status codes, mock httpx response, verify `ScraperError` message contains the code
     - **Validates: Requirements 1.3**
 
-  - [ ] 6.3 Implement in-memory cache (`water-supply/utils/cache.py`)
+  - [ ] 6.4 Implement in-memory cache (`water-supply/utils/cache.py`)
     - Create `CapacityCache` class with `__init__(ttl_seconds)`, `is_valid()`, `get()`, `set()`, `clear()` methods
     - Store single `CapacityResponse` and `last_refreshed` timestamp
     - TTL comparison using `datetime.utcnow()`
     - _Requirements: 5.1, 5.4, 5.5, 5.6_
 
-  - [ ]* 6.4 Write property test: Cache TTL validity (Property 9)
+  - [ ] 6.5 Write unit tests for cache (`tests/unit/test_cache.py`)
+    - Test cache hit/miss with controlled timestamps
+    - Test `force_refresh` bypass via `clear()`
+    - Test default TTL behavior
+    - Test `is_valid()` returns false when no data stored
+    - _Requirements: 5.1, 5.4, 5.5, 5.6_
+
+  - [ ]* 6.6 Write property test: Cache TTL validity (Property 9)
     - **Property 9: Cache TTL validity**
     - Generate random TTL values and elapsed times, verify cache hit before TTL and miss after TTL
     - **Validates: Requirements 5.4, 5.5**

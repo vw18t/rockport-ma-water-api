@@ -33,6 +33,9 @@ tests/
 uv sync
 cp .env.example .env  # Edit with your settings
 
+# Activate the python virtual environment if not already active
+source .venv/bin/activate
+
 # Start API
 uv run uvicorn water-aupply.app:app --reload
 

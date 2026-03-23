@@ -7,12 +7,12 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
 ## Tasks
 
 - [ ] 1. Project setup and dependencies
-  - [ ] 1.1 Add `beautifulsoup4` to project dependencies in `pyproject.toml`
+  - [x] 1.1 Add `beautifulsoup4` to project dependencies in `pyproject.toml`
     - Add `beautifulsoup4>=4.12.0` to the `[project] dependencies` list
     - Run `uv sync` to install
     - _Requirements: 2.1_
 
-  - [ ] 1.2 Create package `__init__.py` files and custom exceptions module
+  - [x] 1.2 Create package `__init__.py` files and custom exceptions module
     - Create `water-supply/__init__.py`, `water-supply/api/__init__.py`, `water-supply/config/__init__.py`, `water-supply/utils/__init__.py`
     - Create `water-supply/utils/exceptions.py` with `ScraperError`, `ScraperTimeoutError`, `ScraperConnectionError`, `ParserError`
     - Remove `.temp` placeholder files from `water-supply/api/`, `water-supply/config/`, `water-supply/utils/`

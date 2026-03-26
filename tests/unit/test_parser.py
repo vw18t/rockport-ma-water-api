@@ -8,7 +8,7 @@ from water_supply.utils.exceptions import ParserError
 from water_supply.utils.parser import parse_capacity_table, parse_int
 
 
-FIXTURE_PATH = Path(__file__).parent.parent / "fixtures" / "sample_page.html"
+FIXTURE_PATH = Path(__file__).parent.parent / "fixtures" / "rockport_water_supply_page.html"
 
 
 @pytest.fixture
@@ -28,35 +28,35 @@ class TestParseCapacityTable:
         result = parse_capacity_table(sample_html)
         cape = result.entries[0]
         assert cape.water_system == "Cape Pond"
-        assert cape.maximum_capacity_gallons == 225_000_000
-        assert cape.current_volume_gallons == 198_000_000
-        assert cape.last_week_volume_gallons == 196_000_000
-        assert cape.change_from_last_week_gallons == 2_000_000
-        assert cape.volume_last_year_gallons == 190_000_000
-        assert cape.change_from_last_year_gallons == 8_000_000
+        assert cape.maximum_capacity_gallons == 110_000_000
+        assert cape.current_volume_gallons == 91_875_000
+        assert cape.last_week_volume_gallons == 85_165_000
+        assert cape.change_from_last_week_gallons == 6_710_000
+        assert cape.volume_last_year_gallons == 73_395_000
+        assert cape.change_from_last_year_gallons == 18_480_000
 
     def test_extracts_carlsons_quarry_values(self, sample_html: str) -> None:
         result = parse_capacity_table(sample_html)
         quarry = result.entries[1]
         assert quarry.water_system == "Carlson's Quarry"
-        assert quarry.maximum_capacity_gallons == 50_000_000
-        assert quarry.current_volume_gallons == 45_000_000
+        assert quarry.maximum_capacity_gallons == 85_000_000
+        assert quarry.current_volume_gallons == 74_407_200
 
     def test_extracts_total_system_values(self, sample_html: str) -> None:
         result = parse_capacity_table(sample_html)
         total = result.entries[2]
         assert total.water_system == "Total System"
-        assert total.maximum_capacity_gallons == 275_000_000
-        assert total.change_from_last_week_gallons == 3_000_000
-        assert total.change_from_last_year_gallons == 11_000_000
+        assert total.maximum_capacity_gallons == 195_000_000
+        assert total.change_from_last_week_gallons == 11_884_200
+        assert total.change_from_last_year_gallons == 37_791_600
 
     def test_extracts_current_volume_date_range(self, sample_html: str) -> None:
         result = parse_capacity_table(sample_html)
-        assert result.current_volume_date_range == "1/8/2025 - 1/14/2025"
+        assert result.current_volume_date_range == "(Mar. 15 - Mar. 21, 2026)"
 
     def test_extracts_last_week_volume_date_range(self, sample_html: str) -> None:
         result = parse_capacity_table(sample_html)
-        assert result.last_week_volume_date_range == "1/1/2025 - 1/7/2025"
+        assert result.last_week_volume_date_range == "(Mar. 8 - Mar. 14, 2026)"
 
     def test_raises_parser_error_when_table_missing(self) -> None:
         html = "<html><body><p>No table here</p></body></html>"
@@ -135,6 +135,10 @@ class TestParseInt:
     def test_comma_with_sign(self) -> None:
         assert parse_int("+1,000,000", "row", "col") == 1_000_000
         assert parse_int("-2,500", "row", "col") == -2_500
+
+    def test_comma_with_sign_and_space(self) -> None:
+        assert parse_int("+ 1,000,000", "row", "col") == 1_000_000
+        assert parse_int("- 2,500", "row", "col") == -2_500
 
     def test_whitespace_stripped(self) -> None:
         assert parse_int("  100  ", "row", "col") == 100

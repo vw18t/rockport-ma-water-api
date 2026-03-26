@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch, PropertyMock
 import pytest
 from fastapi.testclient import TestClient
 
-from main import app
+from water_supply.main import app
 from water_supply.utils.exceptions import ParserError, ScraperConnectionError, ScraperError, ScraperTimeoutError
 from water_supply.utils.models import CapacityEntry, CapacityResponse
 from water_supply.utils.parser import ParseResult

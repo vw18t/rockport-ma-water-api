@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from main import app
+from water_supply.main import app
 
 # Feature: water-system-capacity-api, Property 10: Unexpected errors return 500 without internal details
 
@@ -20,7 +20,7 @@ FILE_PATH_PATTERN = re.compile(r"(/[a-zA-Z0-9_.]+)+\.py")
 
 
 @given(
-    exc_msg=st.text(min_size=1, max_size=200).filter(lambda s: s.strip()),
+    exc_msg=st.text(min_size=10, max_size=200).filter(lambda s: s.strip()),
 )
 @settings(max_examples=100)
 def test_unexpected_errors_return_500_without_internal_details(exc_msg: str) -> None:

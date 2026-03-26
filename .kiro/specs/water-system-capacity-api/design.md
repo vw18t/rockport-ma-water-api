@@ -443,5 +443,5 @@ tests/
 │   ├── test_cache_props.py     # Property 9
 │   └── test_api_props.py       # Property 10
 └── fixtures/
-    └── sample_page.html        # Saved HTML snapshot for parser tests
+    └── rockport_water_supply_page.html        # Saved HTML snapshot for parser tests
 ```

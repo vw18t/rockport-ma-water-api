@@ -41,7 +41,7 @@ def parse_int(value: str, row_name: str, column_name: str) -> int:
     stripped = value.strip()
     if not stripped:
         raise ParserError(f"Empty value in row '{row_name}', column '{column_name}'")
-    cleaned = stripped.replace(",", "")
+    cleaned = stripped.replace(",", "").replace(" ", "")
     try:
         return int(cleaned)
     except ValueError:
@@ -60,10 +60,19 @@ def _find_capacity_table(soup: BeautifulSoup) -> Tag:
     Raises:
         ParserError: If the capacity table is not found.
     """
+    # The heading lives outside the table as a preceding <h2>, so we
+    # locate the heading first and then grab the next <table> sibling.
+    for heading in soup.find_all(re.compile(r"^h[1-6]$")):
+        if "Water System Capacity in Gallons" in heading.get_text():
+            table = heading.find_next("table")
+            if table:
+                return table
+
+    # Fallback: check if the text happens to be inside a table (e.g. caption)
     for table in soup.find_all("table"):
-        table_text = table.get_text()
-        if "Water System Capacity in Gallons" in table_text:
+        if "Water System Capacity in Gallons" in table.get_text():
             return table
+
     raise ParserError("Water System Capacity in Gallons table not found in HTML")
 
 

@@ -18,7 +18,7 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Remove `.temp` placeholder files from `water_supply/api/`, `water_supply/config/`, `water_supply/utils/`
     - _Requirements: 1.3, 1.4, 1.5, 2.5, 2.6_
 
-- [ ] 2. Configuration and data models
+- [x] 2. Configuration and data models
   - [x] 2.1 Implement settings module (`water_supply/config/settings.py`)
     - Create `Settings` class using `pydantic-settings` with `cache_ttl_seconds`, `source_url`, `request_timeout_seconds`, `user_agent` fields
     - Add defaults: `cache_ttl_seconds=86400`, `source_url="https://rockportma.gov/294/Water-System-Information"`, `request_timeout_seconds=10`, `user_agent="RockportWaterAPI/1.0"`
@@ -38,12 +38,12 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Test `ErrorResponse` model
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.2, 5.3, 5.7_
 
-  - [ ]* 2.4 Write property test: CapacityEntry field validation constraints (Property 8)
+  - [x] 2.4 Write property test: CapacityEntry field validation constraints (Property 8)
     - **Property 8: CapacityEntry field validation constraints**
     - Test that negative values in non-negative fields raise `ValidationError`, while change fields accept any integer
     - **Validates: Requirements 4.3, 4.4**
 
-  - [ ]* 2.5 Write property test: CapacityEntry JSON serialization round-trip (Property 7)
+  - [x] 2.5 Write property test: CapacityEntry JSON serialization round-trip (Property 7)
     - **Property 7: CapacityEntry JSON serialization round-trip**
     - Test `model_dump_json()` → `model_validate_json()` produces equal object
     - **Validates: Requirements 2.7**

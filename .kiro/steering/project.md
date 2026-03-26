@@ -10,7 +10,7 @@ inclusion: always
 ## Project Structure
 
 ```
-water-supply/
+water_supply/
 ├── api/             # FastAPI application
 ├── config/          # Configuration and Logging
 └── utils/           # Shared utilities
@@ -37,7 +37,7 @@ cp .env.example .env  # Edit with your settings
 source .venv/bin/activate
 
 # Start API
-uv run uvicorn water-aupply.app:app --reload
+uv run uvicorn water_supply.app:app --reload
 
 # Test
 curl http://localhost:8080/api/health

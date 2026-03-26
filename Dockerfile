@@ -42,7 +42,7 @@ ENV PYTHONPATH="/app" \
 # Copy application code
 COPY README.md ./
 COPY logging_config.json ./
-COPY water-supply ./water-supply
+COPY water_supply ./water_supply
 
 # Set ownership for application directory
 RUN chown -R appuser:appuser /app
@@ -58,4 +58,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"
 
 # Start API server
-CMD ["uvicorn", "water-supply.app:app", "--host", "0.0.0.0", "--port", "8080", "--log-config", "logging_config.json"]
+CMD ["uvicorn", "water_supply.app:app", "--host", "0.0.0.0", "--port", "8080", "--log-config", "logging_config.json"]

@@ -58,7 +58,7 @@ async def fetch_user(user_id):
 - One class per file for large classes (>200 lines)
 - Group related functions in modules
 - Use `__init__.py` files for package organization (keep minimal)
-- Separate tests in `tests/` directory mirroring `water-supply/` structure
+- Separate tests in `tests/` directory mirroring `water_supply/` structure
 - Keep files focused and under 500 lines when possible
 - Order: imports, constants, classes, functions
 
@@ -75,8 +75,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 # Local application imports
-from water-supply.core.config import settings
-from water-supply.models.supply import WaterSupply
+from water_supply.core.config import settings
+from water_supply.models.supply import WaterSupply
 ```
 
 ## Documentation

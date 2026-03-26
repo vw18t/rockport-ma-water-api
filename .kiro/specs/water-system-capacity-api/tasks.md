@@ -13,25 +13,25 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - _Requirements: 2.1_
 
   - [x] 1.2 Create package `__init__.py` files and custom exceptions module
-    - Create `water-supply/__init__.py`, `water-supply/api/__init__.py`, `water-supply/config/__init__.py`, `water-supply/utils/__init__.py`
-    - Create `water-supply/utils/exceptions.py` with `ScraperError`, `ScraperTimeoutError`, `ScraperConnectionError`, `ParserError`
-    - Remove `.temp` placeholder files from `water-supply/api/`, `water-supply/config/`, `water-supply/utils/`
+    - Create `water_supply/__init__.py`, `water_supply/api/__init__.py`, `water_supply/config/__init__.py`, `water_supply/utils/__init__.py`
+    - Create `water_supply/utils/exceptions.py` with `ScraperError`, `ScraperTimeoutError`, `ScraperConnectionError`, `ParserError`
+    - Remove `.temp` placeholder files from `water_supply/api/`, `water_supply/config/`, `water_supply/utils/`
     - _Requirements: 1.3, 1.4, 1.5, 2.5, 2.6_
 
 - [ ] 2. Configuration and data models
-  - [ ] 2.1 Implement settings module (`water-supply/config/settings.py`)
+  - [x] 2.1 Implement settings module (`water_supply/config/settings.py`)
     - Create `Settings` class using `pydantic-settings` with `cache_ttl_seconds`, `source_url`, `request_timeout_seconds`, `user_agent` fields
     - Add defaults: `cache_ttl_seconds=86400`, `source_url="https://rockportma.gov/294/Water-System-Information"`, `request_timeout_seconds=10`, `user_agent="RockportWaterAPI/1.0"`
     - Load from `.env` file and environment variables
     - _Requirements: 5.2, 5.3, 5.7, 1.2_
 
-  - [ ] 2.2 Implement Pydantic models (`water-supply/utils/models.py`)
+  - [x] 2.2 Implement Pydantic models (`water_supply/utils/models.py`)
     - Create `CapacityEntry` model with all 7 fields and `field_validator` for non-negative constraints on capacity/volume fields
     - Create `CapacityResponse` model with `entries`, `retrieved_at`, `current_volume_date_range`, `last_week_volume_date_range`, `source_url`, `cached`, `cache_last_refreshed`
     - Create `ErrorResponse` model with `detail` field
     - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-  - [ ] 2.3 Write unit tests for settings and models (`tests/unit/test_settings.py`, `tests/unit/test_models.py`)
+  - [x] 2.3 Write unit tests for settings and models (`tests/unit/test_settings.py`, `tests/unit/test_models.py`)
     - Test `Settings` default values, env var overrides, and invalid `CACHE_TTL_SECONDS` fallback
     - Test `CapacityEntry` with valid field values, negative values in non-negative fields (rejected), and negative values in change fields (accepted)
     - Test `CapacityResponse` with `cached`/`cache_last_refreshed` metadata fields
@@ -52,7 +52,7 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. HTML parser implementation
-  - [ ] 4.1 Implement HTML parser (`water-supply/utils/parser.py`)
+  - [ ] 4.1 Implement HTML parser (`water_supply/utils/parser.py`)
     - Create `ParseResult` dataclass with `entries`, `current_volume_date_range`, `last_week_volume_date_range`
     - Implement `parse_capacity_table(html: str) -> ParseResult` using BeautifulSoup
     - Locate the "Water System Capacity in Gallons" table, extract headers for date ranges, parse each row into `CapacityEntry`
@@ -102,7 +102,7 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Scraper and cache implementation
-  - [ ] 6.1 Implement async scraper (`water-supply/utils/scraper.py`)
+  - [ ] 6.1 Implement async scraper (`water_supply/utils/scraper.py`)
     - Implement `async def fetch_page(url: str, timeout: int, user_agent: str) -> str`
     - Use `httpx.AsyncClient` with User-Agent header and timeout
     - Raise `ScraperConnectionError` on `httpx.ConnectError`, `ScraperTimeoutError` on `httpx.TimeoutException`, `ScraperError` on non-200 status codes (include status code in message)
@@ -120,7 +120,7 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Generate random non-200 status codes, mock httpx response, verify `ScraperError` message contains the code
     - **Validates: Requirements 1.3**
 
-  - [ ] 6.4 Implement in-memory cache (`water-supply/utils/cache.py`)
+  - [ ] 6.4 Implement in-memory cache (`water_supply/utils/cache.py`)
     - Create `CapacityCache` class with `__init__(ttl_seconds)`, `is_valid()`, `get()`, `set()`, `clear()` methods
     - Store single `CapacityResponse` and `last_refreshed` timestamp
     - TTL comparison using `datetime.utcnow()`
@@ -142,7 +142,7 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 8. API layer and application wiring
-  - [ ] 8.1 Implement API router (`water-supply/api/capacity.py`)
+  - [ ] 8.1 Implement API router (`water_supply/api/capacity.py`)
     - Create FastAPI `APIRouter` with prefix `/api`
     - Implement `GET /water-system/capacity` endpoint with `force_refresh` query parameter (default `False`)
     - Wire together: check cache → fetch page → parse table → update cache → return `CapacityResponse`

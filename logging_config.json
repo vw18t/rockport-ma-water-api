@@ -44,7 +44,7 @@
       "level": "INFO",
       "propagate": false
     },
-    "water-supply": {
+    "water_supply": {
       "handlers": ["default"],
       "level": "INFO",
       "propagate": false

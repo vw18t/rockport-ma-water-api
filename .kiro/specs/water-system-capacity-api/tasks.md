@@ -98,24 +98,24 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Inject non-numeric strings into numeric columns, verify `ParserError`
     - **Validates: Requirements 2.6**
 
-- [ ] 5. Checkpoint - Verify parser
+- [x] 5. Checkpoint - Verify parser
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Scraper and cache implementation
-  - [ ] 6.1 Implement async scraper (`water_supply/utils/scraper.py`)
+  - [x] 6.1 Implement async scraper (`water_supply/utils/scraper.py`)
     - Implement `async def fetch_page(url: str, timeout: int, user_agent: str) -> str`
     - Use `httpx.AsyncClient` with User-Agent header and timeout
     - Raise `ScraperConnectionError` on `httpx.ConnectError`, `ScraperTimeoutError` on `httpx.TimeoutException`, `ScraperError` on non-200 status codes (include status code in message)
     - Log HTTP status code and response time
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 7.3_
 
-  - [ ] 6.2 Write unit tests for scraper (`tests/unit/test_scraper.py`)
+  - [x] 6.2 Write unit tests for scraper (`tests/unit/test_scraper.py`)
     - Mock `httpx.AsyncClient` to simulate 200, 4xx, 5xx responses, timeouts, and connection failures
     - Verify correct exception types (`ScraperError`, `ScraperTimeoutError`, `ScraperConnectionError`) are raised
     - Verify successful fetch returns HTML string
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-  - [ ]* 6.3 Write property test: Non-200 status codes produce ScraperError (Property 1)
+  - [x] 6.3 Write property test: Non-200 status codes produce ScraperError (Property 1)
     - **Property 1: Non-200 status codes produce ScraperError with status code**
     - Generate random non-200 status codes, mock httpx response, verify `ScraperError` message contains the code
     - **Validates: Requirements 1.3**

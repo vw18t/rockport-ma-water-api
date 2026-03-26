@@ -120,25 +120,25 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Generate random non-200 status codes, mock httpx response, verify `ScraperError` message contains the code
     - **Validates: Requirements 1.3**
 
-  - [ ] 6.4 Implement in-memory cache (`water_supply/utils/cache.py`)
+  - [x] 6.4 Implement in-memory cache (`water_supply/utils/cache.py`)
     - Create `CapacityCache` class with `__init__(ttl_seconds)`, `is_valid()`, `get()`, `set()`, `clear()` methods
     - Store single `CapacityResponse` and `last_refreshed` timestamp
     - TTL comparison using `datetime.utcnow()`
     - _Requirements: 5.1, 5.4, 5.5, 5.6_
 
-  - [ ] 6.5 Write unit tests for cache (`tests/unit/test_cache.py`)
+  - [x] 6.5 Write unit tests for cache (`tests/unit/test_cache.py`)
     - Test cache hit/miss with controlled timestamps
     - Test `force_refresh` bypass via `clear()`
     - Test default TTL behavior
     - Test `is_valid()` returns false when no data stored
     - _Requirements: 5.1, 5.4, 5.5, 5.6_
 
-  - [ ]* 6.6 Write property test: Cache TTL validity (Property 9)
+  - [x] 6.6 Write property test: Cache TTL validity (Property 9)
     - **Property 9: Cache TTL validity**
     - Generate random TTL values and elapsed times, verify cache hit before TTL and miss after TTL
     - **Validates: Requirements 5.4, 5.5**
 
-- [ ] 7. Checkpoint - Verify scraper and cache
+- [x] 7. Checkpoint - Verify scraper and cache
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 8. API layer and application wiring

@@ -141,8 +141,8 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
 - [x] 7. Checkpoint - Verify scraper and cache
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. API layer and application wiring
-  - [ ] 8.1 Implement API router (`water_supply/api/capacity.py`)
+- [x] 8. API layer and application wiring
+  - [x] 8.1 Implement API router (`water_supply/api/capacity.py`)
     - Create FastAPI `APIRouter` with prefix `/api`
     - Implement `GET /water-system/capacity` endpoint with `force_refresh` query parameter (default `False`)
     - Wire together: check cache → fetch page → parse table → update cache → return `CapacityResponse`
@@ -151,18 +151,18 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Implement `GET /health` endpoint returning `{"status": "healthy"}`
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 4.5, 4.6, 6.1, 7.1, 7.2_
 
-  - [ ] 8.2 Create FastAPI application entry point (`main.py`)
+  - [x] 8.2 Create FastAPI application entry point (`main.py`)
     - Replace placeholder `main.py` with FastAPI app creation
     - Include the capacity router
     - Configure uvicorn for local development
     - _Requirements: 3.1_
 
-  - [ ]* 8.3 Write property test: Unexpected errors return 500 without internal details (Property 10)
+  - [x] 8.3 Write property test: Unexpected errors return 500 without internal details (Property 10)
     - **Property 10: Unexpected errors return 500 without internal details**
     - Generate random exception messages, verify 500 response body does not contain exception class name, stack trace, or file paths
     - **Validates: Requirements 7.1**
 
-  - [ ]* 8.4 Write unit tests for API endpoints
+  - [x] 8.4 Write unit tests for API endpoints
     - Test successful capacity response structure with FastAPI `TestClient`
     - Test 502 on scraper/parser errors
     - Test 500 on unexpected errors
@@ -170,7 +170,7 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Test health check returns `{"status": "healthy"}`
     - _Requirements: 3.1, 3.2, 3.5, 3.6, 3.8, 3.9, 6.1, 7.1_
 
-- [ ] 9. Final checkpoint - Ensure all tests pass
+- [x] 9. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

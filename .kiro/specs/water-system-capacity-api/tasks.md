@@ -48,11 +48,11 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Test `model_dump_json()` → `model_validate_json()` produces equal object
     - **Validates: Requirements 2.7**
 
-- [ ] 3. Checkpoint - Verify models and config
+- [x] 3. Checkpoint - Verify models and config
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. HTML parser implementation
-  - [ ] 4.1 Implement HTML parser (`water_supply/utils/parser.py`)
+- [x] 4. HTML parser implementation
+  - [x] 4.1 Implement HTML parser (`water_supply/utils/parser.py`)
     - Create `ParseResult` dataclass with `entries`, `current_volume_date_range`, `last_week_volume_date_range`
     - Implement `parse_capacity_table(html: str) -> ParseResult` using BeautifulSoup
     - Locate the "Water System Capacity in Gallons" table, extract headers for date ranges, parse each row into `CapacityEntry`
@@ -60,12 +60,12 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Raise `ParserError` when table is missing or data is malformed
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-  - [ ] 4.2 Create HTML test fixture (`tests/fixtures/sample_page.html`)
+  - [x] 4.2 Create HTML test fixture (`tests/fixtures/sample_page.html`)
     - Save a representative HTML snapshot containing the "Water System Capacity in Gallons" table
     - Include multiple data rows (e.g., Cape Pond, Carlson's Quarry, Total System) with realistic values
     - _Requirements: 2.1_
 
-  - [ ] 4.3 Write unit tests for parser (`tests/unit/test_parser.py`)
+  - [x] 4.3 Write unit tests for parser (`tests/unit/test_parser.py`)
     - Test correct extraction of known values from the HTML fixture (`tests/fixtures/sample_page.html`)
     - Test parsing of rows with comma-separated numbers and sign prefixes
     - Test date range extraction from table headers
@@ -73,27 +73,27 @@ Incrementally build the `/api/water-system/capacity` endpoint by layering: depen
     - Test `ParserError` raised when numeric columns contain non-numeric values
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-  - [ ]* 4.4 Write property test: Parser extracts correct entries from valid HTML (Property 2)
+  - [x] 4.4 Write property test: Parser extracts correct entries from valid HTML (Property 2)
     - **Property 2: Parser extracts correct entries from valid HTML**
     - Generate random table data, build valid HTML, parse and verify field-by-field match
     - **Validates: Requirements 2.1, 2.2**
 
-  - [ ]* 4.5 Write property test: Numeric string parsing round-trip (Property 3)
+  - [x] 4.5 Write property test: Numeric string parsing round-trip (Property 3)
     - **Property 3: Numeric string parsing round-trip**
     - Generate random integers, format with commas/signs, parse back, verify equality
     - **Validates: Requirements 2.3**
 
-  - [ ]* 4.6 Write property test: Date range extraction from table headers (Property 4)
+  - [x] 4.6 Write property test: Date range extraction from table headers (Property 4)
     - **Property 4: Date range extraction from table headers**
     - Generate random date range strings, embed in table headers, parse and verify
     - **Validates: Requirements 2.4**
 
-  - [ ]* 4.7 Write property test: Missing capacity table raises ParserError (Property 5)
+  - [x] 4.7 Write property test: Missing capacity table raises ParserError (Property 5)
     - **Property 5: Missing capacity table raises ParserError**
     - Generate HTML without the capacity table, verify `ParserError` is raised
     - **Validates: Requirements 2.5**
 
-  - [ ]* 4.8 Write property test: Non-numeric values in numeric columns raise ParserError (Property 6)
+  - [x] 4.8 Write property test: Non-numeric values in numeric columns raise ParserError (Property 6)
     - **Property 6: Non-numeric values in numeric columns raise ParserError**
     - Inject non-numeric strings into numeric columns, verify `ParserError`
     - **Validates: Requirements 2.6**

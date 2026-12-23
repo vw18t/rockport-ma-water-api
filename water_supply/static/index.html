@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rockport Water Supply</title>
+  <meta name="description" content="Water supply levels for Rockport, Massachusetts.">
+  <meta name="theme-color" content="#0b4f79">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Rockport Water">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div>
+        <h1>Rockport Water Supply</h1>
+        <p id="week">Rockport, Massachusetts</p>
+      </div>
+      <div class="actions">
+        <button id="install" type="button" hidden>Install app</button>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="notice" class="notice" role="status" hidden></p>
+    <p id="loading">Loading water levels…</p>
+    <noscript><p>This app needs JavaScript.</p></noscript>
+    <div id="content" hidden>
+      <section id="summary" class="card" aria-label="Total system"></section>
+      <div id="reservoirs" class="grid"></div>
+      <section id="history" class="card" aria-labelledby="history-title">
+        <h2 id="history-title">Total system over time</h2>
+        <div id="chart"></div>
+      </section>
+    </div>
+    <footer>
+      <p id="ios-hint" hidden>To install on iPhone or iPad, open this page in Safari, tap Share, then Add to Home Screen.</p>
+      <p id="source"></p>
+    </footer>
+  </main>
+</body>
+</html>

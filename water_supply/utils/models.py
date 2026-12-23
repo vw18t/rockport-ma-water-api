@@ -30,6 +30,32 @@ class CapacityEntry(BaseModel):
         return v
 
 
+class LevelEntry(BaseModel):
+    """A single reservoir row from the water system capacity percentages table."""
+
+    water_system: str
+    current_percent: float | None
+    last_week_percent: float | None
+    last_year_percent: float | None
+
+
+class StorageCapacity(BaseModel):
+    """Days of storage for the total system, with the daily use each figure assumes."""
+
+    current_days: float | None
+    current_daily_use_mgd: float | None
+    last_year_days: float | None
+    last_year_daily_use_mgd: float | None
+
+
+class WaterUseRestrictions(BaseModel):
+    """Water use restriction status, as worded on the source page (e.g. "Yes")."""
+
+    current: str | None
+    last_week: str | None
+    last_year: str | None
+
+
 class CapacityResponse(BaseModel):
     """Structured JSON response containing all capacity entries and metadata."""
 
@@ -40,6 +66,9 @@ class CapacityResponse(BaseModel):
     source_url: str
     cached: bool
     cache_last_refreshed: datetime | None
+    water_levels: list[LevelEntry] | None = None
+    storage_capacity: StorageCapacity | None = None
+    water_use_restrictions: WaterUseRestrictions | None = None
 
 
 class ErrorResponse(BaseModel):

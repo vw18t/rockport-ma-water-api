@@ -1,11 +1,13 @@
 """Unit tests for API endpoints."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 from unittest.mock import AsyncMock, patch, PropertyMock
 
 import pytest
 from fastapi.testclient import TestClient
 
+from water_supply.api.capacity import cache
 from water_supply.main import app
 from water_supply.utils.exceptions import ParserError, ScraperConnectionError, ScraperError, ScraperTimeoutError
 from water_supply.utils.models import CapacityEntry, CapacityResponse
@@ -136,3 +138,18 @@ class TestErrorResponses:
         assert body["detail"] == "Internal server error"
         assert "RuntimeError" not in response.text
         assert "something broke" not in response.text
+
+
+def test_new_fields_survive_the_cache() -> None:
+    """Fresh and cached responses both carry the percentages table fields."""
+    html = (Path(__file__).parent.parent / "fixtures" / "rockport_water_supply_page.html").read_text()
+    cache.clear()
+    with patch("water_supply.api.capacity.fetch_page", new_callable=AsyncMock, return_value=html):
+        fresh = client.get("/api/water-system/capacity").json()
+        cached = client.get("/api/water-system/capacity").json()
+    cache.clear()
+
+    assert cached["cached"] is True
+    for field in ("water_levels", "storage_capacity", "water_use_restrictions"):
+        assert fresh[field] is not None
+        assert cached[field] == fresh[field]

@@ -44,10 +44,17 @@ function percentFull(reading, entry) {
 const isTotal = (entry) => entry.water_system.toLowerCase().startsWith("total");
 const formatPercent = (value) => (value == null ? "—" : `${value.toFixed(1)}%`);
 
+// Green above 75% full, red below 50%, yellow from 50% to 75%. Rounded first, so the color matches the figure shown.
+function levelColor(percent) {
+  const shown = Number(percent.toFixed(1));
+  if (shown > 75) return "high";
+  return shown < 50 ? "low" : "medium";
+}
+
 function meter(name, percent) {
   const fill = el("div");
   fill.style.width = `${Math.min(Math.max(percent ?? 0, 0), 100)}%`;
-  const bar = el("div", { className: "meter" }, fill);
+  const bar = el("div", { className: percent == null ? "meter" : `meter ${levelColor(percent)}` }, fill);
   bar.setAttribute("role", "img");
   bar.setAttribute("aria-label", `${name}: ${formatPercent(percent)} full`);
   return bar;

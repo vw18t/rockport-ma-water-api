@@ -29,3 +29,12 @@ curl http://localhost:8080/api/health
 - `water_use_restrictions`: restriction status now, one week ago and one year ago, as worded on the page.
 
 Any of the three is `null` if that part of the page can't be read. The gallon figures are still returned.
+
+## Saved readings
+
+Each successful fetch is saved to a SQLite file (`DATABASE_PATH`, default `data/readings.db`), one row per reporting week.
+
+- A saved reading younger than `CACHE_TTL_SECONDS` is served without fetching, including after a restart.
+- If the town page can't be fetched or read, the last saved reading is returned with `stale: true` and a `stale_reason` of `source_unavailable` or `source_unreadable`. `retrieved_at` says when it was fetched and `current_volume_date_range` which week it covers. With nothing saved yet, the request returns 502.
+- `GET /api/water-system/history?limit=52` returns the saved weeks, newest first. History starts from the first fetch; weeks are only recorded if the API is called while the page shows them.
+- The file must be on a disk that persists. A container without a mounted volume loses it when replaced, and separate instances don't share it.

@@ -91,3 +91,11 @@ async def test_fetch_page_includes_user_agent(mock_cls):
     mock_cls.assert_called_once_with(
         headers={"User-Agent": TEST_USER_AGENT}, timeout=TEST_TIMEOUT
     )
+
+
+@pytest.mark.asyncio
+async def test_other_http_errors_raise_scraper_error() -> None:
+    """A dropped connection mid-response is a source failure, not a server error."""
+    with patch("httpx.AsyncClient.get", new_callable=AsyncMock, side_effect=httpx.RemoteProtocolError("disconnected")):
+        with pytest.raises(ScraperError):
+            await fetch_page("https://example.com", timeout=1, user_agent="test")

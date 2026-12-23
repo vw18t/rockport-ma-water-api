@@ -1,6 +1,7 @@
 """Pydantic models for the Water System Capacity API."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, field_validator
 
@@ -69,6 +70,14 @@ class CapacityResponse(BaseModel):
     water_levels: list[LevelEntry] | None = None
     storage_capacity: StorageCapacity | None = None
     water_use_restrictions: WaterUseRestrictions | None = None
+    stale: bool = False
+    stale_reason: Literal["source_unavailable", "source_unreadable"] | None = None
+
+
+class HistoryResponse(BaseModel):
+    """Saved weekly readings, newest week first."""
+
+    readings: list[CapacityResponse]
 
 
 class ErrorResponse(BaseModel):

@@ -1,17 +1,17 @@
 """Unit tests for API endpoints."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import AsyncMock, patch, PropertyMock
 
 import pytest
 from fastapi.testclient import TestClient
 
-from water_supply.api.capacity import cache
 from water_supply.main import app
 from water_supply.utils.exceptions import ParserError, ScraperConnectionError, ScraperError, ScraperTimeoutError
 from water_supply.utils.models import CapacityEntry, CapacityResponse
 from water_supply.utils.parser import ParseResult
+from water_supply.utils.storage import ReadingStore
 
 client = TestClient(app)
 
@@ -34,12 +34,6 @@ SAMPLE_PARSE_RESULT = ParseResult(
 )
 
 
-def _reset_cache():
-    """Clear the module-level cache between tests."""
-    from water_supply.api.capacity import cache
-    cache.clear()
-
-
 class TestHealthCheck:
     """Tests for GET /api/health."""
 
@@ -51,9 +45,6 @@ class TestHealthCheck:
 
 class TestGetCapacitySuccess:
     """Tests for successful GET /api/water-system/capacity."""
-
-    def setup_method(self):
-        _reset_cache()
 
     @patch("water_supply.api.capacity.parse_capacity_table", return_value=SAMPLE_PARSE_RESULT)
     @patch("water_supply.api.capacity.fetch_page", new_callable=AsyncMock, return_value=SAMPLE_HTML)
@@ -86,9 +77,6 @@ class TestGetCapacitySuccess:
 class TestForceRefresh:
     """Tests for force_refresh query parameter."""
 
-    def setup_method(self):
-        _reset_cache()
-
     @patch("water_supply.api.capacity.parse_capacity_table", return_value=SAMPLE_PARSE_RESULT)
     @patch("water_supply.api.capacity.fetch_page", new_callable=AsyncMock, return_value=SAMPLE_HTML)
     def test_force_refresh_bypasses_cache(self, mock_fetch, mock_parse):
@@ -103,9 +91,6 @@ class TestForceRefresh:
 
 class TestErrorResponses:
     """Tests for error handling in the capacity endpoint."""
-
-    def setup_method(self):
-        _reset_cache()
 
     @patch("water_supply.api.capacity.fetch_page", new_callable=AsyncMock, side_effect=ScraperError("Non-200 response: 503"))
     def test_scraper_error_returns_502(self, mock_fetch):
@@ -143,13 +128,97 @@ class TestErrorResponses:
 def test_new_fields_survive_the_cache() -> None:
     """Fresh and cached responses both carry the percentages table fields."""
     html = (Path(__file__).parent.parent / "fixtures" / "rockport_water_supply_page.html").read_text()
-    cache.clear()
     with patch("water_supply.api.capacity.fetch_page", new_callable=AsyncMock, return_value=html):
         fresh = client.get("/api/water-system/capacity").json()
         cached = client.get("/api/water-system/capacity").json()
-    cache.clear()
 
     assert cached["cached"] is True
     for field in ("water_levels", "storage_capacity", "water_use_restrictions"):
         assert fresh[field] is not None
         assert cached[field] == fresh[field]
+
+
+FIXTURE_HTML = (Path(__file__).parent.parent / "fixtures" / "rockport_water_supply_page.html").read_text()
+URL = "/api/water-system/capacity"
+FETCH = "water_supply.api.capacity.fetch_page"
+
+
+def _fetch_once(**kwargs) -> dict:
+    """Call the capacity endpoint with fetch_page mocked."""
+    with patch(FETCH, new_callable=AsyncMock, **kwargs):
+        return client.get(f"{URL}?force_refresh=true").json()
+
+
+@pytest.mark.parametrize(
+    ("failure", "reason"),
+    [
+        ({"side_effect": ScraperConnectionError("refused")}, "source_unavailable"),
+        ({"side_effect": ScraperTimeoutError("timed out")}, "source_unavailable"),
+        ({"side_effect": ScraperError("Non-200 response: 503")}, "source_unavailable"),
+        ({"return_value": "<html><body>redesigned</body></html>"}, "source_unreadable"),
+        # A negative volume fails model validation rather than a parser check.
+        ({"return_value": FIXTURE_HTML.replace("91,875,000", "-1")}, "source_unreadable"),
+    ],
+)
+def test_failed_fetch_returns_last_good_reading(failure: dict, reason: str) -> None:
+    good = _fetch_once(return_value=FIXTURE_HTML)
+    fallback = _fetch_once(**failure)
+
+    assert good["stale"] is False
+    assert fallback["stale"] is True
+    assert fallback["stale_reason"] == reason
+    assert fallback["cached"] is True
+    for field in ("entries", "retrieved_at", "current_volume_date_range"):
+        assert fallback[field] == good[field]
+
+
+def test_saved_reading_is_served_after_restart(reading_store: ReadingStore, monkeypatch: pytest.MonkeyPatch) -> None:
+    good = _fetch_once(return_value=FIXTURE_HTML)
+    monkeypatch.setattr("water_supply.api.capacity.store", ReadingStore(reading_store._path))
+
+    with patch(FETCH, new_callable=AsyncMock) as fetch:
+        after = client.get(URL).json()
+
+    fetch.assert_not_called()
+    assert after["entries"] == good["entries"]
+    assert after["cached"] is True
+    assert after["stale"] is False
+
+
+def test_expired_reading_is_refetched(reading_store: ReadingStore) -> None:
+    _fetch_once(return_value=FIXTURE_HTML)
+    saved = reading_store.latest()
+    reading_store.save(saved.model_copy(update={"retrieved_at": datetime.now(UTC) - timedelta(days=2)}))
+
+    with patch(FETCH, new_callable=AsyncMock, return_value=FIXTURE_HTML) as fetch:
+        data = client.get(URL).json()
+
+    fetch.assert_called_once()
+    assert data["cached"] is False
+
+
+def test_unwritable_storage_still_serves_fresh_figures(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    blocker = tmp_path / "file"
+    blocker.write_text("")
+    monkeypatch.setattr("water_supply.api.capacity.store", ReadingStore(blocker / "readings.db"))
+
+    data = _fetch_once(return_value=FIXTURE_HTML)
+
+    assert data["stale"] is False
+    assert data["entries"]
+
+
+def test_history_lists_saved_weeks_without_fetching() -> None:
+    good = _fetch_once(return_value=FIXTURE_HTML)
+
+    with patch(FETCH, new_callable=AsyncMock) as fetch:
+        response = client.get("/api/water-system/history")
+
+    fetch.assert_not_called()
+    assert response.status_code == 200
+    assert [r["current_volume_date_range"] for r in response.json()["readings"]] == [good["current_volume_date_range"]]
+
+
+@pytest.mark.parametrize("limit", [0, 1001])
+def test_history_rejects_out_of_range_limit(limit: int) -> None:
+    assert client.get(f"/api/water-system/history?limit={limit}").status_code == 422

@@ -28,7 +28,7 @@ async def fetch_page(url: str, timeout: int, user_agent: str) -> str:
     Raises:
         ScraperConnectionError: If the connection cannot be established.
         ScraperTimeoutError: If the request exceeds the timeout.
-        ScraperError: If the response status code is not 200.
+        ScraperError: If the request otherwise fails or the response status code is not 200.
     """
     headers = {"User-Agent": user_agent}
     start = time.monotonic()
@@ -47,6 +47,9 @@ async def fetch_page(url: str, timeout: int, user_agent: str) -> str:
         raise ScraperTimeoutError(
             f"Request to {url} timed out after {timeout}s"
         ) from exc
+    except httpx.HTTPError as exc:
+        logger.error("Request to %s failed: %s", url, exc)
+        raise ScraperError(f"Request to {url} failed: {exc}") from exc
 
     elapsed = time.monotonic() - start
     logger.info("GET %s → %d (%.2fs)", url, response.status_code, elapsed)

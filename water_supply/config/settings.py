@@ -17,12 +17,14 @@ class Settings(BaseSettings):
         source_url: URL of the Rockport MA Water System Information page.
         request_timeout_seconds: HTTP request timeout in seconds.
         user_agent: User-Agent header for outgoing HTTP requests.
+        database_path: SQLite file that holds the saved weekly readings.
     """
 
     cache_ttl_seconds: int = Field(default=86400, alias="CACHE_TTL_SECONDS")
     source_url: str = Field(default="https://rockportma.gov/294/Water-System-Information", alias="SOURCE_URL")
     request_timeout_seconds: int = Field(default=10, alias="REQUEST_TIMEOUT_SECONDS")
     user_agent: str = "RockportWaterAPI/1.0"
+    database_path: str = Field(default="data/readings.db", alias="DATABASE_PATH")
 
     @field_validator("cache_ttl_seconds", mode="before")
     @classmethod

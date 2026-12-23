@@ -44,3 +44,6 @@ logs/
 dmypy.json
 .pytype/
 coverage.json
+
+# Saved readings
+data/

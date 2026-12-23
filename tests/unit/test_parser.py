@@ -150,3 +150,54 @@ class TestParseInt:
     def test_raises_on_empty(self) -> None:
         with pytest.raises(ParserError, match="Empty value"):
             parse_int("", "row", "col")
+
+
+class TestPercentagesTable:
+    """Test percent full, days of storage and restrictions from the saved page."""
+
+    def test_extracts_water_levels(self, sample_html: str) -> None:
+        levels = parse_capacity_table(sample_html).water_levels
+        assert [level.model_dump() for level in levels] == [
+            {"water_system": "Cape Pond Reservoir", "current_percent": 83.5, "last_week_percent": 77.4, "last_year_percent": 66.7},
+            {"water_system": "Carlson's Quarry", "current_percent": 87.5, "last_week_percent": 81.5, "last_year_percent": 64.8},
+            {"water_system": "Total Reservoir System", "current_percent": 85.3, "last_week_percent": 79.2, "last_year_percent": 65.9},
+        ]
+
+    def test_extracts_storage_capacity(self, sample_html: str) -> None:
+        assert parse_capacity_table(sample_html).storage_capacity.model_dump() == {
+            "current_days": 244.5,
+            "current_daily_use_mgd": 0.68,
+            "last_year_days": 189.0,
+            "last_year_daily_use_mgd": 0.68,
+        }
+
+    def test_extracts_restrictions(self, sample_html: str) -> None:
+        assert parse_capacity_table(sample_html).water_use_restrictions.model_dump() == {
+            "current": "Yes",
+            "last_week": "Yes",
+            "last_year": "Yes",
+        }
+
+    def test_missing_table_keeps_gallons(self, sample_html: str) -> None:
+        html = sample_html.replace("Water System Capacity Percentages", "Something Else")
+        result = parse_capacity_table(html)
+        assert len(result.entries) == 3
+        assert result.water_levels is None
+        assert result.storage_capacity is None
+        assert result.water_use_restrictions is None
+
+    @pytest.mark.parametrize(
+        ("old", "new", "broken"),
+        [
+            ("83.5%", "unknown", "water_levels"),
+            ("244.5 at", "about 244 at", "storage_capacity"),
+            ("Water Use Restrictions", "Watering Rules", "water_use_restrictions"),
+        ],
+    )
+    def test_unreadable_part_is_none(self, sample_html: str, old: str, new: str, broken: str) -> None:
+        assert old in sample_html
+        result = parse_capacity_table(sample_html.replace(old, new))
+        assert getattr(result, broken) is None
+        assert len(result.entries) == 3
+        if broken != "water_use_restrictions":
+            assert result.water_use_restrictions is not None

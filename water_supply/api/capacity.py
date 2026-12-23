@@ -42,15 +42,7 @@ async def get_capacity(force_refresh: bool = Query(default=False)) -> CapacityRe
         if cache.is_valid():
             cached_response = cache.get()
             if cached_response is not None:
-                return CapacityResponse(
-                    entries=cached_response.entries,
-                    retrieved_at=cached_response.retrieved_at,
-                    current_volume_date_range=cached_response.current_volume_date_range,
-                    last_week_volume_date_range=cached_response.last_week_volume_date_range,
-                    source_url=cached_response.source_url,
-                    cached=True,
-                    cache_last_refreshed=cache.last_refreshed,
-                )
+                return cached_response.model_copy(update={"cached": True, "cache_last_refreshed": cache.last_refreshed})
 
         html = await fetch_page(
             url=settings.source_url,
@@ -68,6 +60,9 @@ async def get_capacity(force_refresh: bool = Query(default=False)) -> CapacityRe
             source_url=settings.source_url,
             cached=False,
             cache_last_refreshed=now,
+            water_levels=result.water_levels,
+            storage_capacity=result.storage_capacity,
+            water_use_restrictions=result.water_use_restrictions,
         )
         cache.set(response)
         return response

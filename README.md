@@ -20,6 +20,12 @@ http://localhost:8080/api/swagger
 # Health Check
 curl http://localhost:8080/api/health
 ```
+## Web app
+
+The API also serves a web app at `http://localhost:8080/`, from `water_supply/static/` (plain HTML, CSS and JavaScript, no build step). It can be installed on a phone or computer and shows the last figures it loaded when offline.
+
+Browsers only allow installing and offline use over HTTPS, or on `localhost`. A phone opening `http://<your computer's address>:8080` gets the page but can't install it as an app.
+
 ## API fields
 
 `GET /api/water-system/capacity` returns the gallon figures in `entries`, plus three fields read from the town page's percentages table:

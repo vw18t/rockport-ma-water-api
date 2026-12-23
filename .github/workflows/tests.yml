@@ -1,0 +1,34 @@
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.11.32"
+      - run: uv sync --frozen
+      - run: uv run pytest
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t water-api .
+      - name: Wait for the container to report healthy
+        run: |
+          docker run -d --name water-api water-api
+          for _ in $(seq 1 30); do
+            status=$(docker inspect water-api --format '{{.State.Health.Status}}')
+            [ "$status" = "healthy" ] && exit 0
+            sleep 3
+          done
+          docker logs water-api
+          exit 1

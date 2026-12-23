@@ -9,6 +9,7 @@ boto3>=1.42.43  # Latest AWS SDK with new service support
 botocore>=1.42.43  # AWS core library
 
 # Data Processing
+beautifulsoup4>=4.12.0  # HTML parsing for the town water page
 pydantic>=2.12.5  # Latest with performance improvements and new features
 pydantic-settings>=2.12.0  # Latest settings management
 json-repair>=0.56.0  # Latest JSON repair utilities

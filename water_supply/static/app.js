@@ -179,7 +179,12 @@ function renderReading(reading, savedOnDevice) {
   byId("week").textContent = `Week of ${weekLabel(reading.current_volume_date_range)}`;
   byId("summary").hidden = !total;
   if (total) renderSummary(reading, total);
-  byId("reservoirs").replaceChildren(...reading.entries.filter((e) => e !== total).map((e) => reservoirCard(reading, e)));
+  // The twisty keeps its open or closed state across refreshes, since only its contents are replaced.
+  const sources = reading.entries.filter((e) => e !== total);
+  byId("sources").hidden = !sources.length;
+  if (!total) byId("sources").open = true;
+  byId("sources-title").textContent = `Individual sources: ${sources.map((e) => e.water_system).join(", ")}`;
+  byId("reservoirs").replaceChildren(...sources.map((e) => reservoirCard(reading, e)));
 
   const source = el("a", { textContent: "Town of Rockport water system page", rel: "noopener" });
   if (reading.source_url.startsWith("https://")) source.href = reading.source_url;

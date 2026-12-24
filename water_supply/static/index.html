@@ -32,7 +32,10 @@
     <noscript><p>This app needs JavaScript.</p></noscript>
     <div id="content" hidden>
       <section id="summary" class="card" aria-label="Total system"></section>
-      <div id="reservoirs" class="grid"></div>
+      <details id="sources">
+        <summary id="sources-title">Individual sources</summary>
+        <div id="reservoirs" class="grid"></div>
+      </details>
       <section id="history" class="card" aria-labelledby="history-title">
         <h2 id="history-title">Total system over time</h2>
         <div id="chart"></div>

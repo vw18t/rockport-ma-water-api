@@ -44,3 +44,7 @@ Each successful fetch is saved to a SQLite file (`DATABASE_PATH`, default `data/
 - If the town page can't be fetched or read, the last saved reading is returned with `stale: true` and a `stale_reason` of `source_unavailable` or `source_unreadable`. `retrieved_at` says when it was fetched and `current_volume_date_range` which week it covers. With nothing saved yet, the request returns 502.
 - `GET /api/water-system/history?limit=52` returns the saved weeks, newest first. History starts from the first fetch; weeks are only recorded if the API is called while the page shows them.
 - The file must be on a disk that persists. A container without a mounted volume loses it when replaced, and separate instances don't share it.
+
+## Deploying
+
+[deploy/README.md](deploy/README.md) is a step-by-step guide to running the app with HTTPS on an Amazon Lightsail server.

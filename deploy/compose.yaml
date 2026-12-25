@@ -1,0 +1,57 @@
+# Production setup for one server: the app, HTTPS in front of it, and a daily check.
+# Run from this folder: docker compose up -d --build
+# Full instructions: README.md
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: ..
+    image: rockport-water:local
+    restart: unless-stopped
+    volumes:
+      # Saved readings. Survives rebuilds; "docker compose down -v" deletes it.
+      - readings:/app/data
+    logging: *logging
+
+  # Gets and renews the certificate, and forwards requests to the app.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and keys. Keeping them avoids requesting new ones on every restart.
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *logging
+
+  # The app only saves a week when something asks for it, so ask once a day.
+  daily-check:
+    image: rockport-water:local
+    restart: unless-stopped
+    command: ["python", "/app/daily_check.py"]
+    volumes:
+      - ./daily_check.py:/app/daily_check.py:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    logging: *logging
+
+volumes:
+  readings:
+  caddy_data:
+  caddy_config:

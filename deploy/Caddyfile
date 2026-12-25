@@ -1,0 +1,11 @@
+# DOMAIN comes from deploy/.env. Caddy gets a certificate for it and redirects HTTP to HTTPS.
+{$DOMAIN} {
+	encode gzip
+
+	# force_refresh makes the app fetch the town's page on demand. Only the daily
+	# check needs it, and it calls the app directly, so refuse it from outside.
+	@force_refresh query force_refresh=*
+	respond @force_refresh 403
+
+	reverse_proxy app:8080
+}
